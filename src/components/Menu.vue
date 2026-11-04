@@ -10,6 +10,8 @@
 
     <IconButton icon="eye" :label="state.showMenuLabels ? 'Designs' : undefined" @click="$emit('open-designs')" />
 
+    <IconButton icon="shuffle" :active="enabled" :label="state.showMenuLabels ? 'Auto Shuffle' : undefined" @click="toggle" />
+
     <IconButton to="/design" icon="sliders" :label="state.showMenuLabels ? 'Customize' : undefined" />
 
     <IconButton to="/settings" icon="settings" :label="state.showMenuLabels ? 'Settings' : undefined" />
@@ -27,12 +29,14 @@
 <script setup lang="ts">
 import { IconButton, useViewport, useSources, useNativeShare, AudioSourceButton } from "@wearesage/vue";
 import { AudioSource } from "@wearesage/shared";
+import { useAutoShuffle } from "../composables/useAutoShuffle";
 
 defineEmits(["open-sources", "open-designs"]);
 
 const viewport = useViewport();
 const sources = useSources();
 const share = useNativeShare();
+const { enabled, toggle } = useAutoShuffle();
 
 const state = {
   showMenuLabels: false

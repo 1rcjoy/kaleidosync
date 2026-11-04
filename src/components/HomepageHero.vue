@@ -16,7 +16,7 @@ import { Column, Row, pause, randomNumber, useViewport, useAnimation, Link, useD
 
 const device = useDevice();
 const viewport = useViewport();
-const typed = ref(["Spotify", "Audius", "Radio Paradise", "your voice"]);
+const typed = ref(["your voice", "Radio Paradise"]);
 const activeIndex = ref(0);
 const visible = ref("");
 const blink = ref(false);

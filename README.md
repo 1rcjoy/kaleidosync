@@ -1,95 +1,84 @@
-# KALEIDOSYNC: music visualzation for the web
+# Kaleidosync
 
-#### Try it out at [https://www.kaleidosync.com](https://www.kaleidosync.com)!
+**A WebGL music visualizer for the web.** Kaleidosync syncs shader-driven visuals to whatever you're listening to — your microphone, Audius, Radio Paradise, KEXP, and more — using realtime audio analysis that runs entirely in the browser, on any device.
+
+Live at [www.kaleidosync.com](https://www.kaleidosync.com).
 
 ![](https://beta.kaleidosync.com/images/og.jpg)
 
-## Background
+## How it works
 
-`The Echo Nest`, before their acquisition by Spotify, represented the comprehensive algorithmic analysis of music. Each song within Spotify's [track analysis API](https://developer.spotify.com/documentation/web-api/reference/tracks/get-audio-analysis/) has been meticulously pre-analyzed: broken up into individual beats, segments, tatums, bars, and sections. With some clever elbow grease, it's possible to leverage these values with enough granularity to create meaningful visual experiences.
+Kaleidosync began as a visualizer built on The Echo Nest's pre-computed track analysis (beats, tatums, bars, segments, sections) exposed through Spotify's audio-analysis API. It has since evolved past that into a suite of tooling for **realtime** audio analysis in the browser — no server-side processing, no pre-analysis required.
 
-Since then, moving beyond the Echo Nest: I've developed a suite of tooling for _realtime_ audio analysis, right in the browser: on **any** device.
+Version 10 introduces the infrastructure for a Web3-native, realtime creative coding platform: visualizers ("sketches") are GLSL fragment shaders with editable uniforms, rendered through a live editor, with support for multiple audio sources and features like auto-shuffle that rotates through visuals on a timer.
 
-## Changelog
+## Tech stack
 
-#### Version 10.0
+- [Vue 3](https://vuejs.org) + [Pinia](https://pinia.vuejs.org) + [Vite](https://vitejs.dev)
+- [TresJS](https://tresjs.org) / [Three.js](https://threejs.org) for WebGL rendering
+- [`@wearesage`](https://www.npmjs.com/org/wearesage) packages for the shader editor, UI components, routing, and static serving
+- Socket.IO for realtime communication with the API
+- TypeScript + Sass
 
-> this one's actually [kaleidosync.com](https://www.kaleidosync.com), y'all
+## Running it locally
 
-- Introduces the infrastructure for a Web3-native, realtime creative coding platform – supporting Spotify, Audius, Radio Paradise, KEXP, and more. Working on / coming soon: ShaderToy interoperability, our first browser extension, realtime creative coding events, educational workshops, and more.
+### Prerequisites
 
-#### Version 6.2 - 9.9
+- Node.js 24+ (the Docker image uses `node:24`)
+- npm
 
-_~ frustrated apple noises ~_
+### 1. Install dependencies
 
-#### Version 6.1
+```bash
+npm install
+```
 
-- Introduces dev mode, allowing live-editing of shaders and the creation of editable uniforms.
+### 2. Configure environment
 
-#### Version 6.0
+Copy `.env.example` to `.env` and fill in the values:
 
-- Complete re-write.
-- Sketches have been removed from the codebase and are now stored in a database.
-- New architecture connects directly with my visualizer authoring tools, enabling the publishing of new visualizers with the push of a button.
-- Leverages the Spotify Web Playback SDK ([when available](https://developer.spotify.com/documentation/web-playback-sdk/#supported-browsers)), and falls back to legacy polling in browsers that are unsupported.
+```bash
+cp .env.example .env
+```
 
-#### Version 5.5
+| Variable | Purpose |
+|----------|---------|
+| `VITE_API_BASE_URL` | Base URL of the backend API |
+| `VITE_SOCKET_URL` | Socket.IO server URL |
+| `VITE_REOWN_PROJECT_ID` | [Reown](https://reown.com) (WalletConnect) project ID for Web3 auth |
+| `VITE_OPENROUTER_API_KEY` | OpenRouter API key |
+| `VITE_S3_BUCKET` | S3 bucket for static assets |
+| `VITE_DEFAULT_AUTHENTICATED_VIEW` | Route to land on after auth (default `/visualizer`) |
+| `VITE_SHUFFLE_INTERVAL_MS` | Auto-shuffle interval in milliseconds (default `60000`) |
+| `PORT` | Port for the production server (default `2223`) |
 
-- Cleanup / bug fixes.
-- There are now 8 visualizers to choose from.
+> `VITE_*` variables are inlined into the client bundle at build time — never put values in them that shouldn't ship to the browser.
 
-#### Version 5.4
+### 3. Start the dev server
 
-- Reduces the complexity of adding new visualizers.
-- Reverts back to the traditional polling when running the dev server.
-- Surfaces a control interface for WebGL scenes.
+```bash
+npm run dev
+```
 
-#### Version 5.3
+The app runs at [http://localhost:5173](http://localhost:5173) with hot module replacement.
 
-- There are now 7 visualizers to choose from.
+### Production build
 
-#### Version 5.2
+```bash
+npm run build   # outputs to dist/
+npm start       # serves dist/ at http://localhost:2223
+```
 
-- Refactor / rate limit debugging.
+### Docker
 
-#### Version 5.1
+The included `Dockerfile` builds and serves the production bundle. `VITE_*` values must be passed as build args since they're baked in at build time:
 
-- There are now 6 visualizers to choose from.
+```bash
+docker build \
+  --build-arg VITE_API_BASE_URL=https://api.example.com \
+  --build-arg VITE_SOCKET_URL=https://api.example.com \
+  --build-arg VITE_REOWN_PROJECT_ID=... \
+  -t kaleidosync .
 
-#### Version 5.0
-
-- Major refactor.
-- There are now 5 visualizers to choose from.
-- Includes an interface for rendering fragment shaders.
-
-#### Version 4.0
-
-- Project backbone has been abstracted away into its own library, [spotify-viz](https://github.com/zachwinter/spotify-viz).
-- Adoped [@vue/cli](https://cli.vuejs.org) for the UI layer.
-- There are now 4 visualizers to choose from.
-- User settings now persist when revisiting the site.
-- More graceful error handling and authentication flow.
-- This project now fully represents what's hosted on [www.kaleidosync.com](https://www.kaleidosync.com), instead of the bare-bones implementation that it was before.
-
-#### Version 3.0
-
-- Complete refactor with no front end dependencies.
-- Transitioned to webpack from gulp.
-- Reactive data store using ES6 Proxies, semi-inspired by Vuex.
-- (Hopefully) less spaghetti and more comments.
-
-#### Version 2.0
-
-- Re-implemented with `requestAnimationFrame()`
-- Now mobile-friendly, even on older devices.
-- Improved tweening.
-- Adjusts itself on window resize.
-- More accurate syncing with Spotify, including automatic self-correction.
-
-#### Version 1.0
-
-- Holy shit, it's working... kind of.
-
-#### Version 0.1
-
-- [( leaving this here )](https://codepen.io/anon/pen/RgZMPN)
+docker run -p 2223:2223 kaleidosync
+```

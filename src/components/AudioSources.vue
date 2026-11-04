@@ -24,11 +24,9 @@
     <Transition name="fade">
       <nav v-if="!radioParadise">
         <MenuHeader @close="$emit('close')" title="choose your audio source" />
-        <IconButton icon="spotify" @click="$emit('select-source', AudioSource.SPOTIFY)" label="Spotify" />
-        <IconButton icon="audius" @click="$emit('select-source', AudioSource.AUDIUS)" label="Audius" />
+        <IconButton icon="microphone" @click="$emit('select-source', AudioSource.MICROPHONE)" label="Microphone" />
         <IconButton icon="radio-paradise" @click="toggleRadioParadise" label="Radio Paradise" />
         <IconButton icon="kexp" @click="$emit('select-source', AudioSource.KEXP)" label="KEXP" />
-        <IconButton icon="microphone" @click="$emit('select-source', AudioSource.MICROPHONE)" label="Microphone" />
 
         <span class="file-container">
           <IconButton icon="upload" label="File" />

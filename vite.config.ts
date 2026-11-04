@@ -15,7 +15,12 @@ export default defineConfig(async () => {
     ...baseConfig,
     optimizeDeps: {
       ...baseConfig.optimizeDeps,
-      include: [...(baseConfig.optimizeDeps?.include || []), "dayjs", "dayjs/locale/en", "dayjs/esm/locale/en"]
+      include: [...(baseConfig.optimizeDeps?.include || []), "dayjs", "dayjs/locale/en", "dayjs/esm/locale/en", "music-metadata"],
+      // These packages ship raw source with .vue files; letting the dep optimizer
+      // bundle their .ts while externalizing their .vue creates two copies of the
+      // router/store modules in dev (main.ts uses the bundled copy, components use
+      // source), which breaks route matching (404 on every page).
+      exclude: [...(baseConfig.optimizeDeps?.exclude || []), "@wearesage/vue", "@wearesage/editor"]
     }
   };
 });
